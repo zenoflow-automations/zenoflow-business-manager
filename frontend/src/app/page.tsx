@@ -40,29 +40,17 @@ const PIE_COLORS = ['#0052ff', '#00a8ff', '#38bdf8', '#6366f1', '#0ea5e9', '#94a
 const GOAL_STORAGE_KEY = 'zenoflow_revenue_target_rupees';
 const POPUP_DATE_KEY = 'zenoflow_goal_popup_date';
 
-const DEMO_DASHBOARD: DashboardSummary = {
+const EMPTY_DASHBOARD: DashboardSummary = {
   summary: {
-    totalIncomePaise: 15300000, // ₹1,53,000 (95k + 58k)
-    totalExpensePaise: 6859000, // ₹68,590
-    netProfitPaise: 8441000,
-    profitMarginPct: 55.2,
-    totalLiquidBalancePaise: 1300000, // ₹13,000 reserve
-    totalOutstandingReceivablesPaise: 3700000, // ₹37,000 remaining from 58k client
+    totalIncomePaise: 0,
+    totalExpensePaise: 0,
+    netProfitPaise: 0,
+    profitMarginPct: 0,
+    totalLiquidBalancePaise: 0,
+    totalOutstandingReceivablesPaise: 0,
   },
-  monthlyHistory: [
-    { month: 'Jul', incomePaise: 0, expensePaise: 0, netProfitPaise: 0 },
-    { month: 'Aug', incomePaise: 0, expensePaise: 0, netProfitPaise: 0 },
-    { month: 'Sep', incomePaise: 0, expensePaise: 0, netProfitPaise: 0 },
-    { month: 'Oct', incomePaise: 9500000, expensePaise: 3200000, netProfitPaise: 6300000 },
-    { month: 'Nov', incomePaise: 0, expensePaise: 450000, netProfitPaise: -450000 },
-    { month: 'Dec', incomePaise: 2100000, expensePaise: 1359000, netProfitPaise: 741000 },
-  ],
-  expenseByCategory: [
-    { categoryId: 'c-dev', categoryName: 'Developer Payouts', totalPaise: 3000000, count: 2 },
-    { categoryId: 'c-vps', categoryName: 'Shared VPS & Hosting', totalPaise: 1359000, count: 1 },
-    { categoryId: 'c-ai', categoryName: 'AI Tools & APIs', totalPaise: 1500000, count: 3 },
-    { categoryId: 'c-ads', categoryName: 'Marketing & Ads', totalPaise: 1000000, count: 1 },
-  ],
+  monthlyHistory: [],
+  expenseByCategory: [],
 };
 
 export default function DashboardPage() {
@@ -87,7 +75,7 @@ export default function DashboardPage() {
         api.getAccounts().catch(() => ({ accounts: [] })),
       ]);
 
-      setData(dashRes || DEMO_DASHBOARD);
+      setData(dashRes || EMPTY_DASHBOARD);
       setRecentTxns(txnsRes?.transactions || []);
       setAccounts(accsRes?.accounts || []);
     } catch (err) {
@@ -135,7 +123,7 @@ export default function DashboardPage() {
     setIsEditingGoal(false);
   };
 
-  const summary = data?.summary || DEMO_DASHBOARD.summary;
+  const summary = data?.summary || EMPTY_DASHBOARD.summary;
   const targetPaise = targetRupees * 100;
   const currentRevenuePaise = summary.totalIncomePaise;
   const remainingToGoalPaise = Math.max(0, targetPaise - currentRevenuePaise);
