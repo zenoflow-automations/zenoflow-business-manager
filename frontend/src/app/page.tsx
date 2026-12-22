@@ -42,12 +42,12 @@ const DEMO_DASHBOARD: DashboardSummary = {
     totalOutstandingReceivablesPaise: 32500000, // ₹3,25,000
   },
   monthlyHistory: [
-    { month: 'Jul', incomePaise: 24000000, expensePaise: 9200000 },
-    { month: 'Aug', incomePaise: 28500000, expensePaise: 10500000 },
-    { month: 'Sep', incomePaise: 31000000, expensePaise: 9800000 },
-    { month: 'Oct', incomePaise: 29500000, expensePaise: 11200000 },
-    { month: 'Nov', incomePaise: 34500000, expensePaise: 10800000 },
-    { month: 'Dec', incomePaise: 37000000, expensePaise: 11300000 },
+    { month: 'Jul', incomePaise: 24000000, expensePaise: 9200000, netProfitPaise: 14800000 },
+    { month: 'Aug', incomePaise: 28500000, expensePaise: 10500000, netProfitPaise: 18000000 },
+    { month: 'Sep', incomePaise: 31000000, expensePaise: 9800000, netProfitPaise: 21200000 },
+    { month: 'Oct', incomePaise: 29500000, expensePaise: 11200000, netProfitPaise: 18300000 },
+    { month: 'Nov', incomePaise: 34500000, expensePaise: 10800000, netProfitPaise: 23700000 },
+    { month: 'Dec', incomePaise: 37000000, expensePaise: 11300000, netProfitPaise: 25700000 },
   ],
   expenseByCategory: [
     { categoryName: 'Payroll & Contractors', totalPaise: 34000000 },
