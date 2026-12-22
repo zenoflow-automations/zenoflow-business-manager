@@ -13,7 +13,7 @@ const router = Router();
 // Schemas
 const loginSchema = z.object({
   email: z.string().min(1).max(255),
-  password: z.string().min(8).max(128),
+  password: z.string().min(1).max(128),
 });
 
 const bootstrapSchema = z.object({
