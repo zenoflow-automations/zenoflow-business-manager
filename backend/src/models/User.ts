@@ -25,11 +25,10 @@ const userSchema = new Schema<IUser>(
     },
     email: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [true, 'Email or username is required'],
       trim: true,
       lowercase: true,
       maxlength: 255,
-      match: [/^\S+@\S+\.\S+$/, 'Invalid email format'],
     },
     passwordHash: {
       type: String,
