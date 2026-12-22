@@ -49,9 +49,7 @@ npm run seed     # Populates accounts, categories, projects, clients, and transa
 npm run dev      # Starts Express server at http://localhost:5001
 ```
 
-#### Default Credentials:
-- **Founder / Admin:** `admin@zenoflow.com` / `Password123!`
-- **Finance Manager:** `finance@zenoflow.com` / `Password123!`
+
 
 ### 2. Frontend Setup
 
