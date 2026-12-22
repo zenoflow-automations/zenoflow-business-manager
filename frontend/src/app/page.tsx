@@ -6,13 +6,18 @@ import {
   TrendingUp,
   TrendingDown,
   Wallet,
-  Receipt,
   ArrowUpRight,
   ArrowDownRight,
   ArrowRight,
-  ShieldCheck,
   RefreshCw,
-  Activity,
+  Target,
+  Flame,
+  Users,
+  Server,
+  Banknote,
+  X,
+  Pencil,
+  Check,
 } from 'lucide-react';
 import {
   BarChart,
@@ -30,88 +35,35 @@ import { api } from '@/lib/api';
 import { formatINR, formatDate } from '@/lib/utils';
 import { DashboardSummary, Transaction, Account } from '@/types';
 
-const PIE_COLORS = ['#0052ff', '#00a8ff', '#38bdf8', '#6366f1', '#0ea5e9', '#94a3b8', '#cbd5e1'];
+const PIE_COLORS = ['#0052ff', '#00a8ff', '#38bdf8', '#6366f1', '#0ea5e9', '#94a3b8'];
+
+const GOAL_STORAGE_KEY = 'zenoflow_revenue_target_rupees';
+const POPUP_DATE_KEY = 'zenoflow_goal_popup_date';
 
 const DEMO_DASHBOARD: DashboardSummary = {
   summary: {
-    totalIncomePaise: 184500000, // ₹18,45,000
-    totalExpensePaise: 62800000, // ₹6,28,000
-    netProfitPaise: 121700000,   // ₹12,17,000
-    profitMarginPct: 65.9,
-    totalLiquidBalancePaise: 142500000, // ₹14,25,000
-    totalOutstandingReceivablesPaise: 32500000, // ₹3,25,000
+    totalIncomePaise: 15300000, // ₹1,53,000 (95k + 58k)
+    totalExpensePaise: 6859000, // ₹68,590
+    netProfitPaise: 8441000,
+    profitMarginPct: 55.2,
+    totalLiquidBalancePaise: 1300000, // ₹13,000 reserve
+    totalOutstandingReceivablesPaise: 3700000, // ₹37,000 remaining from 58k client
   },
   monthlyHistory: [
-    { month: 'Jul', incomePaise: 24000000, expensePaise: 9200000, netProfitPaise: 14800000 },
-    { month: 'Aug', incomePaise: 28500000, expensePaise: 10500000, netProfitPaise: 18000000 },
-    { month: 'Sep', incomePaise: 31000000, expensePaise: 9800000, netProfitPaise: 21200000 },
-    { month: 'Oct', incomePaise: 29500000, expensePaise: 11200000, netProfitPaise: 18300000 },
-    { month: 'Nov', incomePaise: 34500000, expensePaise: 10800000, netProfitPaise: 23700000 },
-    { month: 'Dec', incomePaise: 37000000, expensePaise: 11300000, netProfitPaise: 25700000 },
+    { month: 'Jul', incomePaise: 0, expensePaise: 0, netProfitPaise: 0 },
+    { month: 'Aug', incomePaise: 0, expensePaise: 0, netProfitPaise: 0 },
+    { month: 'Sep', incomePaise: 0, expensePaise: 0, netProfitPaise: 0 },
+    { month: 'Oct', incomePaise: 9500000, expensePaise: 3200000, netProfitPaise: 6300000 },
+    { month: 'Nov', incomePaise: 0, expensePaise: 450000, netProfitPaise: -450000 },
+    { month: 'Dec', incomePaise: 2100000, expensePaise: 1359000, netProfitPaise: 741000 },
   ],
   expenseByCategory: [
-    { categoryId: 'c-payroll', categoryName: 'Payroll & Contractors', totalPaise: 34000000, count: 4 },
-    { categoryId: 'c-cloud', categoryName: 'Cloud & AI APIs', totalPaise: 12800000, count: 6 },
-    { categoryId: 'c-software', categoryName: 'Software & Tools', totalPaise: 6400000, count: 5 },
-    { categoryId: 'c-marketing', categoryName: 'Marketing & Ads', totalPaise: 5200000, count: 3 },
-    { categoryId: 'c-office', categoryName: 'Office & Travel', totalPaise: 4400000, count: 2 },
+    { categoryId: 'c-dev', categoryName: 'Developer Payouts', totalPaise: 3000000, count: 2 },
+    { categoryId: 'c-vps', categoryName: 'Shared VPS & Hosting', totalPaise: 1359000, count: 1 },
+    { categoryId: 'c-ai', categoryName: 'AI Tools & APIs', totalPaise: 1500000, count: 3 },
+    { categoryId: 'c-ads', categoryName: 'Marketing & Ads', totalPaise: 1000000, count: 1 },
   ],
 };
-
-const DEMO_ACCOUNTS = [
-  { _id: 'demo-hdfc', name: 'HDFC Current', currentBalancePaise: 84500000 },
-  { _id: 'demo-icici', name: 'ICICI Ops', currentBalancePaise: 38200000 },
-  { _id: 'demo-razorpay', name: 'Razorpay', currentBalancePaise: 14800000 },
-  { _id: 'demo-cash', name: 'Petty Cash', currentBalancePaise: 5000000 },
-] as Account[];
-
-const DEMO_TRANSACTIONS = [
-  {
-    _id: 'demo-t1',
-    type: 'income',
-    amountPaise: 18500000,
-    txnDate: '2026-12-19T10:30:00Z',
-    description: 'Retainer — Apex Logistics Automation',
-    accountId: { _id: 'demo-hdfc', name: 'HDFC Current' },
-    categoryId: { _id: 'c1', name: 'Client Retainer' },
-  },
-  {
-    _id: 'demo-t2',
-    type: 'expense',
-    amountPaise: 2450000,
-    txnDate: '2026-12-18T15:10:00Z',
-    description: 'AWS Production & OpenAI API usage',
-    accountId: { _id: 'demo-icici', name: 'ICICI Ops' },
-    categoryId: { _id: 'c2', name: 'Cloud & AI APIs' },
-  },
-  {
-    _id: 'demo-t3',
-    type: 'income',
-    amountPaise: 12000000,
-    txnDate: '2026-12-16T09:00:00Z',
-    description: 'Milestone 2 — Nova Health AI Bot',
-    accountId: { _id: 'demo-razorpay', name: 'Razorpay' },
-    categoryId: { _id: 'c3', name: 'Project Billing' },
-  },
-  {
-    _id: 'demo-t4',
-    type: 'transfer',
-    amountPaise: 10000000,
-    txnDate: '2026-12-15T18:20:00Z',
-    description: 'Gateway settlement to main bank',
-    accountId: { _id: 'demo-razorpay', name: 'Razorpay' },
-    destAccountId: { _id: 'demo-hdfc', name: 'HDFC Current' },
-  },
-  {
-    _id: 'demo-t5',
-    type: 'expense',
-    amountPaise: 8500000,
-    txnDate: '2026-12-12T11:45:00Z',
-    description: 'Monthly engineering & design payroll',
-    accountId: { _id: 'demo-hdfc', name: 'HDFC Current' },
-    categoryId: { _id: 'c4', name: 'Payroll & Contractors' },
-  },
-] as unknown as Transaction[];
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardSummary | null>(null);
@@ -119,6 +71,12 @@ export default function DashboardPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Revenue Goal & Daily Motivation Popup
+  const [targetRupees, setTargetRupees] = useState<number>(500000); // Default ₹5,00,000
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+  const [goalInput, setGoalInput] = useState('500000');
+  const [showGoalPopup, setShowGoalPopup] = useState(false);
 
   const fetchDashboardData = useCallback(async () => {
     setIsRefreshing(true);
@@ -129,21 +87,9 @@ export default function DashboardPage() {
         api.getAccounts().catch(() => ({ accounts: [] })),
       ]);
 
-      if (dashRes) {
-        setData(dashRes);
-      } else {
-        setData(DEMO_DASHBOARD);
-      }
-      if (txnsRes?.transactions?.length) {
-        setRecentTxns(txnsRes.transactions);
-      } else {
-        setRecentTxns(DEMO_TRANSACTIONS);
-      }
-      if (accsRes?.accounts?.length) {
-        setAccounts(accsRes.accounts);
-      } else {
-        setAccounts(DEMO_ACCOUNTS);
-      }
+      setData(dashRes || DEMO_DASHBOARD);
+      setRecentTxns(txnsRes?.transactions || []);
+      setAccounts(accsRes?.accounts || []);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -155,19 +101,59 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchDashboardData();
 
+    // Load saved goal
+    const saved = localStorage.getItem(GOAL_STORAGE_KEY);
+    if (saved && Number(saved) > 0) {
+      setTargetRupees(Number(saved));
+      setGoalInput(saved);
+    }
+
+    // Show daily motivational popup once per day
+    const today = new Date().toISOString().split('T')[0];
+    const lastShown = localStorage.getItem(POPUP_DATE_KEY);
+    if (lastShown !== today) {
+      setShowGoalPopup(true);
+    }
+
     const handleGlobalRefresh = () => fetchDashboardData();
     window.addEventListener('zenoflow:refresh', handleGlobalRefresh);
     return () => window.removeEventListener('zenoflow:refresh', handleGlobalRefresh);
   }, [fetchDashboardData]);
 
-  const summary = data?.summary || {
-    totalIncomePaise: 0,
-    totalExpensePaise: 0,
-    netProfitPaise: 0,
-    profitMarginPct: 0,
-    totalLiquidBalancePaise: 0,
-    totalOutstandingReceivablesPaise: 0,
+  const dismissGoalPopup = () => {
+    const today = new Date().toISOString().split('T')[0];
+    localStorage.setItem(POPUP_DATE_KEY, today);
+    setShowGoalPopup(false);
   };
+
+  const handleSaveGoal = () => {
+    const parsed = parseFloat(goalInput);
+    if (!isNaN(parsed) && parsed > 0) {
+      setTargetRupees(parsed);
+      localStorage.setItem(GOAL_STORAGE_KEY, String(parsed));
+    }
+    setIsEditingGoal(false);
+  };
+
+  const summary = data?.summary || DEMO_DASHBOARD.summary;
+  const targetPaise = targetRupees * 100;
+  const currentRevenuePaise = summary.totalIncomePaise;
+  const remainingToGoalPaise = Math.max(0, targetPaise - currentRevenuePaise);
+  const goalProgressPct = Math.min(100, targetPaise > 0 ? (currentRevenuePaise / targetPaise) * 100 : 0);
+
+  // Derive Cash in Hand from accounts matching "cash"
+  const cashInHandPaise = accounts
+    .filter((a) => a.type === 'cash' || a.name.toLowerCase().includes('cash'))
+    .reduce((sum, a) => sum + (a.currentBalancePaise || 0), 0);
+
+  // Derive Developer / Shared Infra totals from category breakdowns if available
+  const sharedInfraPaise = (data?.expenseByCategory || [])
+    .filter((c) => /vps|server|host|ai|cloud|tool|domain/i.test(c.categoryName))
+    .reduce((sum, c) => sum + (c.totalPaise || 0), 0);
+
+  const devPaidPaise = (data?.expenseByCategory || [])
+    .filter((c) => /dev|developer|payroll|contractor/i.test(c.categoryName))
+    .reduce((sum, c) => sum + (c.totalPaise || 0), 0);
 
   const chartData = (data?.monthlyHistory || []).map((m) => ({
     month: m.month,
@@ -182,18 +168,82 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 sm:space-y-7 pb-8">
+      {/* Daily Goal Motivation Popup */}
+      {showGoalPopup && !isLoading && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+          <div className="zf-fade-up w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1.5 zf-gradient" />
+            <button
+              onClick={dismissGoalPopup}
+              aria-label="Close"
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl zf-gradient flex items-center justify-center text-white shadow-md shadow-blue-500/20 mb-4">
+              <Flame className="w-6 h-6" />
+            </div>
+
+            <h2 className="text-xl font-extrabold text-[#0a0f1e]">
+              {remainingToGoalPaise === 0 ? 'Goal Crushed! 🎉' : 'Good job, keep grinding!'}
+            </h2>
+            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+              {remainingToGoalPaise === 0 ? (
+                <>
+                  You hit your target of{' '}
+                  <span className="font-bold text-[#0052ff]">{formatINR(targetPaise)}</span>. Time
+                  to set an even bigger goal!
+                </>
+              ) : (
+                <>
+                  You&apos;re just{' '}
+                  <span className="font-extrabold text-[#0052ff] tabular-nums">
+                    {formatINR(remainingToGoalPaise)}
+                  </span>{' '}
+                  away from your{' '}
+                  <span className="font-bold text-slate-900">{formatINR(targetPaise)}</span>{' '}
+                  revenue target.
+                </>
+              )}
+            </p>
+
+            {/* Progress bar */}
+            <div className="mt-5">
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-slate-500">{formatINR(currentRevenuePaise)} earned</span>
+                <span className="text-[#0052ff]">{goalProgressPct.toFixed(1)}%</span>
+              </div>
+              <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full zf-gradient rounded-full transition-all duration-700"
+                  style={{ width: `${goalProgressPct}%` }}
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={dismissGoalPopup}
+              className="w-full mt-6 py-2.5 rounded-xl text-sm font-bold text-white zf-gradient hover:opacity-95 transition-opacity"
+            >
+              Let&apos;s Keep Pushing
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Top Hero Banner */}
       <div className="zf-fade-up flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0052ff] bg-sky-50 px-2.5 py-1 rounded-full border border-sky-100 mb-2.5">
             <span className="w-1.5 h-1.5 rounded-full zf-gradient" />
-            <span>Live Financial Overview</span>
+            <span>ZenoFlow Command Center</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0a0f1e]">
-            Financial <span className="zf-gradient-text">Command Center</span>
+            Track Every Rupee, <span className="zf-gradient-text">Zero Guesswork</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl">
-            Real-time balances, cashflow, and expenses synced across your ZenoFlow accounts.
+            Live revenue, cash in hand, developer settlements, shared VPS costs &amp; goal tracker.
           </p>
         </div>
 
@@ -211,35 +261,81 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* KPI Stat Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-        {/* Hero Card: Total Liquid Capital */}
-        <div className="zf-fade-up zf-delay-1 zf-card zf-card-interactive rounded-2xl p-5 relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1 zf-gradient" />
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Liquid Capital
-            </span>
-            <div className="w-9 h-9 rounded-xl zf-gradient flex items-center justify-center text-white shadow-sm shadow-blue-500/20">
-              <Wallet className="w-4 h-4" />
+      {/* Revenue Goal Banner (Always Visible) */}
+      <div className="zf-fade-up zf-delay-1 zf-card rounded-2xl p-5 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 zf-gradient" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl zf-gradient flex items-center justify-center text-white shrink-0 shadow-sm shadow-blue-500/20">
+              <Target className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-[#0a0f1e]">
+                {remainingToGoalPaise === 0
+                  ? 'Target achieved! Set a new milestone.'
+                  : `${formatINR(remainingToGoalPaise)} left to hit your revenue goal`}
+              </div>
+              <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                <span>
+                  Earned: <strong className="text-[#0052ff]">{formatINR(currentRevenuePaise)}</strong>
+                </span>
+                <span>•</span>
+                {isEditingGoal ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      value={goalInput}
+                      onChange={(e) => setGoalInput(e.target.value)}
+                      className="w-28 px-2 py-0.5 text-xs border border-sky-300 rounded-lg focus:outline-none focus:border-[#0066ff]"
+                      placeholder="500000"
+                    />
+                    <button
+                      onClick={handleSaveGoal}
+                      className="p-1 rounded-md bg-[#0066ff] text-white"
+                      title="Save target"
+                    >
+                      <Check className="w-3 h-3" />
+                    </button>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    Goal: <strong className="text-slate-800">{formatINR(targetPaise)}</strong>
+                    <button
+                      onClick={() => setIsEditingGoal(true)}
+                      className="p-1 text-slate-400 hover:text-[#0066ff]"
+                      title="Edit revenue target"
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+              </div>
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl font-extrabold text-[#0a0f1e] tracking-tight tabular-nums">
-              {formatINR(summary.totalLiquidBalancePaise)}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-500 font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#0066ff]" />
-              <span>Across {accounts.length} active accounts</span>
-            </div>
+
+          <div className="text-right shrink-0">
+            <span className="text-2xl font-extrabold zf-gradient-text tabular-nums">
+              {goalProgressPct.toFixed(1)}%
+            </span>
+            <div className="text-[11px] text-slate-400 font-medium">Completed</div>
           </div>
         </div>
 
-        {/* Revenue Inflows */}
-        <div className="zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5">
+        <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden mt-4">
+          <div
+            className="h-full zf-gradient rounded-full transition-all duration-700"
+            style={{ width: `${goalProgressPct}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Primary KPI Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        {/* Total Revenue */}
+        <div className="zf-fade-up zf-delay-1 zf-card zf-card-interactive rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Revenue Inflows
+              Total Revenue
             </span>
             <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0066ff]">
               <TrendingUp className="w-4 h-4" />
@@ -249,68 +345,79 @@ export default function DashboardPage() {
             <div className="text-2xl font-extrabold text-[#0052ff] tracking-tight tabular-nums">
               {formatINR(summary.totalIncomePaise)}
             </div>
-            <div className="flex items-center gap-1 mt-2 text-xs text-slate-500 font-medium">
-              <ArrowDownRight className="w-3.5 h-3.5 text-[#00a8ff]" />
-              <span>Client payments & retainers</span>
+            <div className="text-xs text-slate-500 font-medium mt-2">
+              Receivables due: {formatINR(summary.totalOutstandingReceivablesPaise)}
             </div>
           </div>
         </div>
 
-        {/* Operating Expenses */}
+        {/* Cash Reserve (In Hand + Banks) */}
+        <div className="zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Current Reserve
+            </span>
+            <div className="w-9 h-9 rounded-xl zf-gradient flex items-center justify-center text-white shadow-sm shadow-blue-500/20">
+              <Banknote className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-2xl font-extrabold text-[#0a0f1e] tracking-tight tabular-nums">
+              {formatINR(summary.totalLiquidBalancePaise)}
+            </div>
+            <div className="text-xs text-slate-500 font-medium mt-2">
+              Cash in hand: {formatINR(cashInHandPaise)}
+            </div>
+          </div>
+        </div>
+
+        {/* Developer Payouts */}
         <div className="zf-fade-up zf-delay-3 zf-card zf-card-interactive rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Operating Outflows
+              Developer Payouts
             </span>
-            <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
-              <TrendingDown className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+              <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-4">
             <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
-              {formatINR(summary.totalExpensePaise)}
+              {formatINR(devPaidPaise)}
             </div>
-            <div className="flex items-center gap-1 mt-2 text-xs text-slate-500 font-medium">
-              <ArrowUpRight className="w-3.5 h-3.5 text-rose-500" />
-              <span>Payroll, APIs & cloud infra</span>
+            <div className="text-xs text-slate-500 font-medium mt-2">
+              Direct transfers &amp; settlements
             </div>
           </div>
         </div>
 
-        {/* Net Profit & Receivables */}
+        {/* Shared Infra (VPS / AI Tools) */}
         <div className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Net Profit ({Number(summary.profitMarginPct || 0).toFixed(1)}%)
+              Shared VPS &amp; AI Tools
             </span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-              <Activity className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
+              <Server className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-4">
-            <div
-              className={`text-2xl font-extrabold tracking-tight tabular-nums ${
-                summary.netProfitPaise >= 0 ? 'text-[#0a0f1e]' : 'text-rose-600'
-              }`}
-            >
-              {formatINR(summary.netProfitPaise)}
+            <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              {formatINR(sharedInfraPaise)}
             </div>
-            <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-500 font-medium">
-              <Receipt className="w-3.5 h-3.5 text-indigo-500" />
-              <span className="truncate">
-                Receivables: {formatINR(summary.totalOutstandingReceivablesPaise)}
-              </span>
+            <div className="text-xs text-slate-500 font-medium mt-2">
+              Multi-client infra &amp; subscriptions
             </div>
           </div>
         </div>
       </div>
 
-      {/* Live Accounts Strip (Horizontal scroll on mobile) */}
+      {/* Live Accounts / Wallets Strip */}
       <div className="zf-fade-up zf-delay-4 zf-card rounded-2xl p-4 sm:px-5 sm:py-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex items-center gap-2 shrink-0">
-            <ShieldCheck className="w-4 h-4 text-[#0066ff]" />
-            <span className="text-xs font-bold text-slate-700">Live Accounts</span>
+            <Wallet className="w-4 h-4 text-[#0066ff]" />
+            <span className="text-xs font-bold text-slate-700">Where Money Is Right Now</span>
           </div>
           <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
             {accounts.map((acc) => (
@@ -328,14 +435,15 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Analytics Charts Grid */}
+      {/* Charts Grid */}
       <div className="zf-fade-up zf-delay-5 grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-        {/* Income vs Expenses Bar Chart */}
         <div className="lg:col-span-2 zf-card rounded-2xl p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
             <div>
               <h3 className="text-base font-bold text-[#0a0f1e]">Income vs Expenses</h3>
-              <p className="text-xs text-slate-500 mt-0.5">6-month cashflow performance</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Net Profit: {formatINR(summary.netProfitPaise)} ({Number(summary.profitMarginPct || 0).toFixed(1)}% margin)
+              </p>
             </div>
             <div className="flex items-center gap-4 text-xs">
               <div className="flex items-center gap-1.5">
@@ -383,25 +491,13 @@ export default function DashboardPage() {
                       String(name),
                     ]}
                   />
-                  <Bar
-                    dataKey="Income"
-                    name="Income"
-                    fill="#0066ff"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={36}
-                  />
-                  <Bar
-                    dataKey="Expense"
-                    name="Expense"
-                    fill="#fb7185"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={36}
-                  />
+                  <Bar dataKey="Income" name="Income" fill="#0066ff" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="Expense" name="Expense" fill="#fb7185" radius={[6, 6, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex items-center justify-center text-xs text-slate-400">
-                No monthly transaction data available
+                No monthly transaction data yet
               </div>
             )}
           </div>
@@ -409,8 +505,8 @@ export default function DashboardPage() {
 
         {/* Expense Breakdown Donut */}
         <div className="zf-card rounded-2xl p-5 sm:p-6 flex flex-col">
-          <h3 className="text-base font-bold text-[#0a0f1e]">Expense Breakdown</h3>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">Allocation by cost category</p>
+          <h3 className="text-base font-bold text-[#0a0f1e]">Where Money Went</h3>
+          <p className="text-xs text-slate-500 mt-0.5 mb-4">Developer, VPS, AI tools &amp; ads</p>
 
           <div className="h-44 w-full flex items-center justify-center">
             {pieData.length > 0 ? (
@@ -466,12 +562,12 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent Transactions — Mobile Cards + Desktop Table */}
+      {/* Recent Transactions */}
       <div className="zf-fade-up zf-delay-5 zf-card rounded-2xl p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <h3 className="text-base font-bold text-[#0a0f1e]">Recent Transactions</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Latest entries across your accounts</p>
+            <h3 className="text-base font-bold text-[#0a0f1e]">Recent Money Moves</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Every client advance, VPS bill, payout &amp; cash reserve</p>
           </div>
           <Link
             href="/transactions"
@@ -482,7 +578,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Mobile Card List (zero horizontal scroll!) */}
+        {/* Mobile Cards */}
         <div className="md:hidden divide-y divide-slate-100 mt-1">
           {recentTxns.length > 0 ? (
             recentTxns.map((txn) => {
@@ -496,13 +592,13 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={`w-2 h-2 rounded-full shrink-0 ${
-                          isIncome ? 'bg-[#0066ff]' : isExpense ? 'bg-rose-500' : 'bg-sky-400'
+                          isIncome ? 'bg-[#0066ff]' : isExpense ? 'bg-rose-500' : 'bg-indigo-500'
                         }`}
                       />
                       <span className="text-sm font-semibold text-slate-900 truncate">
                         {isTransfer
                           ? `${txn.accountId?.name || 'Account'} → ${txn.destAccountId?.name || 'Account'}`
-                          : txn.categoryId?.name || txn.description || 'Transaction'}
+                          : txn.description || txn.categoryId?.name || 'Transaction'}
                       </span>
                     </div>
                     <div className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 pl-4">
@@ -513,7 +609,7 @@ export default function DashboardPage() {
                   </div>
                   <div
                     className={`text-sm font-bold tabular-nums shrink-0 ${
-                      isIncome ? 'text-[#0052ff]' : isExpense ? 'text-rose-600' : 'text-sky-600'
+                      isIncome ? 'text-[#0052ff]' : isExpense ? 'text-rose-600' : 'text-indigo-600'
                     }`}
                   >
                     {isIncome ? '+' : isExpense ? '-' : ''}
@@ -538,7 +634,7 @@ export default function DashboardPage() {
                 <th className="py-2.5 px-3">Type</th>
                 <th className="py-2.5 px-3">Category / Flow</th>
                 <th className="py-2.5 px-3">Account</th>
-                <th className="py-2.5 px-3">Description</th>
+                <th className="py-2.5 px-3">Note</th>
                 <th className="py-2.5 px-3 text-right">Amount</th>
               </tr>
             </thead>
