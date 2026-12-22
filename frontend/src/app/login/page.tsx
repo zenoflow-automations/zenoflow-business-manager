@@ -7,8 +7,8 @@ import { api, setAuthToken } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@zenoflow.com');
-  const [password, setPassword] = useState('Password123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const res = await api.login({ email, password });
+      const res = await api.login({ email: email.trim(), password });
       if (res.accessToken) {
         setAuthToken(res.accessToken);
         router.push('/');
@@ -27,16 +27,10 @@ export default function LoginPage() {
         throw new Error('Access token not received');
       }
     } catch (err: any) {
-      setError(err.message || 'Invalid email or password');
+      setError(err.message || 'Invalid username or password');
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleQuickLogin = (quickEmail: string) => {
-    setEmail(quickEmail);
-    setPassword('Password123!');
-    setError(null);
   };
 
   return (
@@ -68,16 +62,17 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              Email Address
+              Username / Email
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
+                type="text"
                 required
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@zenoflow.com"
+                placeholder="Enter your username"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0066ff] focus:ring-2 focus:ring-sky-100 transition-all"
               />
             </div>
@@ -92,9 +87,10 @@ export default function LoginPage() {
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
+                placeholder="Enter your password"
                 className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0066ff] focus:ring-2 focus:ring-sky-100 transition-all"
               />
               <button
@@ -123,29 +119,6 @@ export default function LoginPage() {
             )}
           </button>
         </form>
-
-        {/* Quick Demo Access */}
-        <div className="mt-7 pt-5 border-t border-slate-100">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
-            Quick Access
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('admin@zenoflow.com')}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-sky-50 hover:text-[#0052ff] hover:border-sky-200 border border-slate-200 rounded-xl transition-all truncate"
-            >
-              Founder (Admin)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('finance@zenoflow.com')}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-sky-50 hover:text-[#0052ff] hover:border-sky-200 border border-slate-200 rounded-xl transition-all truncate"
-            >
-              Finance Manager
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
