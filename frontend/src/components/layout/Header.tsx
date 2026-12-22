@@ -83,10 +83,10 @@ export function Header({ onOpenMenu, onOpenNewTransaction, onOpenTransfer }: Hea
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2 text-left">
             <div className="w-8 h-8 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-xs font-bold text-[#0052ff]">
-              VN
+              RN
             </div>
             <div className="hidden md:block">
-              <div className="text-xs font-bold text-slate-800 leading-none">Vipul Naik</div>
+              <div className="text-xs font-bold text-slate-800 leading-none">Rudra Naik</div>
               <div className="text-[10px] text-slate-500 font-medium leading-none mt-1">Founder / Admin</div>
             </div>
           </div>
