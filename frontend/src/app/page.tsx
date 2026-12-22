@@ -50,11 +50,11 @@ const DEMO_DASHBOARD: DashboardSummary = {
     { month: 'Dec', incomePaise: 37000000, expensePaise: 11300000, netProfitPaise: 25700000 },
   ],
   expenseByCategory: [
-    { categoryName: 'Payroll & Contractors', totalPaise: 34000000 },
-    { categoryName: 'Cloud & AI APIs', totalPaise: 12800000 },
-    { categoryName: 'Software & Tools', totalPaise: 6400000 },
-    { categoryName: 'Marketing & Ads', totalPaise: 5200000 },
-    { categoryName: 'Office & Travel', totalPaise: 4400000 },
+    { categoryId: 'c-payroll', categoryName: 'Payroll & Contractors', totalPaise: 34000000, count: 4 },
+    { categoryId: 'c-cloud', categoryName: 'Cloud & AI APIs', totalPaise: 12800000, count: 6 },
+    { categoryId: 'c-software', categoryName: 'Software & Tools', totalPaise: 6400000, count: 5 },
+    { categoryId: 'c-marketing', categoryName: 'Marketing & Ads', totalPaise: 5200000, count: 3 },
+    { categoryId: 'c-office', categoryName: 'Office & Travel', totalPaise: 4400000, count: 2 },
   ],
 };
 
