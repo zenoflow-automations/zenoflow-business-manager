@@ -1,22 +1,48 @@
 'use client';
 
-import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { TransactionModal } from '../modals/TransactionModal';
 import { TransferModal } from '../modals/TransferModal';
+import { getAuthToken } from '@/lib/api';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const isLoginPage = pathname === '/login';
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isTxnModalOpen, setIsTxnModalOpen] = useState(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
+
+  useEffect(() => {
+    if (isLoginPage) {
+      setIsAuthChecked(true);
+      return;
+    }
+
+    const token = getAuthToken();
+    if (!token) {
+      setIsAuthChecked(false);
+      router.replace('/login');
+    } else {
+      setIsAuthChecked(true);
+    }
+  }, [isLoginPage, pathname, router]);
 
   if (isLoginPage) {
     return <main className="min-h-screen bg-[#f4f7fb]">{children}</main>;
+  }
+
+  if (!isAuthChecked) {
+    return (
+      <div className="min-h-screen bg-[#f4f7fb] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-slate-200 border-t-[#0066ff] animate-spin" />
+      </div>
+    );
   }
 
   const handleRefresh = () => {
