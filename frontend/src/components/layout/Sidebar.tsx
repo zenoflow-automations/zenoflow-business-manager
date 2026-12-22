@@ -12,6 +12,7 @@ import {
   Users,
   PieChart,
   ShieldAlert,
+  Trash2,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -24,7 +25,8 @@ const navigation = [
   { name: 'Projects', href: '/projects', icon: Briefcase },
   { name: 'Clients', href: '/clients', icon: Users },
   { name: 'Reports', href: '/reports', icon: PieChart },
-  { name: 'Audit Trail', href: '/audit', icon: ShieldAlert },
+  { name: 'Activities', href: '/audit', icon: ShieldAlert },
+  { name: 'Deleted Bin', href: '/bin', icon: Trash2 },
 ];
 
 interface SidebarProps {

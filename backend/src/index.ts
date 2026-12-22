@@ -19,6 +19,7 @@ import reportRoutes from './routes/reports';
 import auditLogRoutes from './routes/auditLogs';
 import attachmentRoutes from './routes/attachments';
 import userRoutes from './routes/users';
+import trashRoutes from './routes/trash';
 import { apiLimiter } from './middleware/rateLimiter';
 
 dotenv.config();
@@ -73,6 +74,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
 app.use('/api/attachments', attachmentRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/trash', trashRoutes);
 
 // 404 Handler
 app.use((_req: Request, res: Response) => {

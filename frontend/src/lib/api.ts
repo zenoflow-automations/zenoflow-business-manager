@@ -146,11 +146,18 @@ export const api = {
   getProjects: () => withDemoFallback(apiRequest('/projects'), { projects: DEMO_PROJECTS }),
   createProject: (data: any) => apiRequest('/projects', { method: 'POST', body: JSON.stringify(data) }),
 
-  // Audit Logs
+  // Audit Logs / Activities
   getAuditLogs: (filters?: Record<string, string>) => {
     const q = new URLSearchParams(filters).toString();
     return withDemoFallback(apiRequest(`/audit-logs${q ? `?${q}` : ''}`), { logs: DEMO_AUDIT_LOGS });
   },
+
+  // Deleted Bin (7-day soft delete)
+  getTrash: () => apiRequest('/trash'),
+  moveToTrash: (entityType: 'account' | 'client' | 'project' | 'invoice' | 'transaction', entityId: string, label?: string) =>
+    apiRequest('/trash/move', { method: 'POST', body: JSON.stringify({ entityType, entityId, label }) }),
+  restoreTrash: (id: string) => apiRequest(`/trash/${id}/restore`, { method: 'POST' }),
+  permanentDeleteTrash: (id: string) => apiRequest(`/trash/${id}`, { method: 'DELETE' }),
 
   // Users & Roles
   getUsers: () => apiRequest('/users'),

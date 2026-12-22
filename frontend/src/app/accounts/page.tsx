@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Landmark, Wallet, CreditCard, ArrowLeftRight, Plus, Loader2 } from 'lucide-react';
+import { Landmark, Wallet, CreditCard, ArrowLeftRight, Plus, Loader2, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { formatINR, formatDate, rupeesToPaise } from '@/lib/utils';
 import { Account } from '@/types';
@@ -22,6 +22,17 @@ export default function AccountsPage() {
   );
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleDeleteAccount = async (account: Account) => {
+    if (!confirm(`Move "${account.name}" to Deleted Bin? You can recover it within 7 days.`)) return;
+    try {
+      await api.moveToTrash('account', account._id, account.name);
+      setAccounts((prev) => prev.filter((a) => a._id !== account._id));
+      window.dispatchEvent(new Event('zenoflow:refresh'));
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete account');
+    }
+  };
 
   const fetchAccounts = async () => {
     setIsLoading(true);
@@ -125,11 +136,21 @@ export default function AccountsPage() {
                       </span>
                     </div>
                   </div>
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      account.isActive ? 'bg-emerald-500' : 'bg-slate-300'
-                    }`}
-                  />
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full ${
+                        account.isActive ? 'bg-emerald-500' : 'bg-slate-300'
+                      }`}
+                    />
+                    <button
+                      onClick={() => handleDeleteAccount(account)}
+                      title="Move to Deleted Bin"
+                      aria-label={`Delete ${account.name}`}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-4">
