@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --zf-cyan: #00c6ff;
+  --zf-blue: #0052ff;
+  --zf-ink: #0a0f1e;
+  --zf-canvas: #f4f7fb;
+  --zf-border: #e2e8f0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
+  color: var(--zf-ink);
+  background: var(--zf-canvas);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom smooth scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Clean Minimal SaaS Card (ZenoFlow Brand) */
+.zf-card,
+.glass-panel {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 1px 2px 0 rgba(10, 15, 30, 0.03), 0 4px 12px -4px rgba(10, 15, 30, 0.04);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zf-card:hover,
+.glass-panel:hover {
+  border-color: rgba(0, 140, 255, 0.22);
+  box-shadow: 0 4px 16px -4px rgba(0, 82, 255, 0.08), 0 2px 6px -2px rgba(10, 15, 30, 0.04);
+}
+
+.zf-card-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.glass-panel-subtle {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+/* ZenoFlow Signature Gradient */
+.zf-gradient {
+  background: linear-gradient(135deg, #00c6ff 0%, #0066ff 100%);
+}
+
+.zf-gradient-text {
+  background: linear-gradient(135deg, #00a8ff 0%, #0052ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Smooth entrance animations */
+@keyframes zfFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zf-fade-up {
+  opacity: 0;
+  animation: zfFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.zf-delay-1 { animation-delay: 0.05s; }
+.zf-delay-2 { animation-delay: 0.1s; }
+.zf-delay-3 { animation-delay: 0.15s; }
+.zf-delay-4 { animation-delay: 0.2s; }
+.zf-delay-5 { animation-delay: 0.25s; }
+
+/* Hide scrollbar on mobile horizontal strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
