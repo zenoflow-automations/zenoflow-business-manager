@@ -109,8 +109,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:flex w-64 border-r border-slate-200/80 bg-white flex-col h-screen sticky top-0 z-40 shrink-0">
+      {/* Desktop Fixed Sidebar */}
+      <aside className="hidden lg:flex w-64 border-r border-slate-200/80 bg-white flex-col h-screen fixed inset-y-0 left-0 z-40 shrink-0">
         {renderContent()}
       </aside>
 

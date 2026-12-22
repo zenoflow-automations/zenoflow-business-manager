@@ -53,7 +53,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-[#f4f7fb] text-slate-900 overflow-x-hidden">
       <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         <Header
           onOpenMenu={() => setIsMobileMenuOpen(true)}
           onOpenNewTransaction={() => setIsTxnModalOpen(true)}
