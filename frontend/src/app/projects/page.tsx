@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Loader2, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { formatINR, rupeesToPaise } from '@/lib/utils';
 import { Client } from '@/types';
@@ -30,6 +30,17 @@ export default function ProjectsPage() {
   const [type, setType] = useState<'fixed' | 'retainer' | 'hourly'>('fixed');
   const [agreedPriceRupees, setAgreedPriceRupees] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleDeleteProject = async (project: ProjectProfitabilityItem) => {
+    if (!confirm(`Move "${project.name}" to Deleted Bin? You can recover it within 7 days.`)) return;
+    try {
+      await api.moveToTrash('project', project._id, project.name);
+      setProjects((prev) => prev.filter((p) => p._id !== project._id));
+      window.dispatchEvent(new Event('zenoflow:refresh'));
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete project');
+    }
+  };
 
   const fetchProjects = async () => {
     setIsLoading(true);
@@ -117,6 +128,7 @@ export default function ProjectsPage() {
                 <th className="py-3 px-4 text-right">Net Margin</th>
                 <th className="py-3 px-4 text-center">Margin %</th>
                 <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
@@ -164,12 +176,22 @@ export default function ProjectsPage() {
                           {p.status.replace('_', ' ')}
                         </span>
                       </td>
+                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <button
+                          onClick={() => handleDeleteProject(p)}
+                          title="Move to Deleted Bin"
+                          aria-label={`Delete ${p.name}`}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
                     </tr>
                   );
                 })
               ) : (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={9} className="py-12 text-center text-slate-400 text-xs">
                     {isLoading ? 'Calculating project margins...' : 'No projects active.'}
                   </td>
                 </tr>

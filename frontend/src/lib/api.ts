@@ -141,10 +141,12 @@ export const api = {
   // Clients
   getClients: () => withDemoFallback(apiRequest('/clients'), { clients: DEMO_CLIENTS }),
   createClient: (data: any) => apiRequest('/clients', { method: 'POST', body: JSON.stringify(data) }),
+  updateClient: (id: string, data: any) => apiRequest(`/clients/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   // Projects
   getProjects: () => withDemoFallback(apiRequest('/projects'), { projects: DEMO_PROJECTS }),
   createProject: (data: any) => apiRequest('/projects', { method: 'POST', body: JSON.stringify(data) }),
+  updateProject: (id: string, data: any) => apiRequest(`/projects/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   // Audit Logs / Activities
   getAuditLogs: (filters?: Record<string, string>) => {

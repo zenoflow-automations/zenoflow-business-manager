@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Users, Plus, Mail, Phone, Loader2 } from 'lucide-react';
+import { Users, Plus, Mail, Phone, Loader2, Trash2, Pencil } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Client } from '@/types';
 
@@ -17,6 +17,17 @@ export default function ClientsPage() {
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleDeleteClient = async (client: Client) => {
+    if (!confirm(`Move "${client.name}" to Deleted Bin? You can recover it within 7 days.`)) return;
+    try {
+      await api.moveToTrash('client', client._id, client.name);
+      setClients((prev) => prev.filter((c) => c._id !== client._id));
+      window.dispatchEvent(new Event('zenoflow:refresh'));
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete client');
+    }
+  };
 
   const fetchClients = async () => {
     setIsLoading(true);
@@ -94,11 +105,21 @@ export default function ClientsPage() {
                 <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center text-slate-600 group-hover:text-emerald-600 group-hover:bg-emerald-50 transition-colors">
                   <Users className="w-5 h-5" />
                 </div>
-                <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    client.isActive ? 'bg-emerald-500' : 'bg-slate-300'
-                  }`}
-                />
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      client.isActive ? 'bg-emerald-500' : 'bg-slate-300'
+                    }`}
+                  />
+                  <button
+                    onClick={() => handleDeleteClient(client)}
+                    title="Move to Deleted Bin"
+                    aria-label={`Delete ${client.name}`}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
