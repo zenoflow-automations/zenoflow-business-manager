@@ -9,6 +9,7 @@ export default function ClientsPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
 
   // Form states
   const [name, setName] = useState('');
@@ -45,29 +46,45 @@ export default function ClientsPage() {
     fetchClients();
   }, []);
 
+  const openEditClient = (client: Client) => {
+    setEditingClient(client);
+    setName(client.name || '');
+    setContactPerson(client.contactPerson || '');
+    setEmail(client.email || '');
+    setPhone(client.phone || '');
+    setNotes(client.notes || '');
+    setIsCreateModalOpen(true);
+  };
+
   const handleCreateClient = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name) return;
 
     setIsSubmitting(true);
     try {
-      await api.createClient({
+      const payload = {
         name,
         contactPerson: contactPerson || undefined,
         email: email || undefined,
         phone: phone || undefined,
         notes: notes || undefined,
-      });
+      };
+      if (editingClient) {
+        await api.updateClient(editingClient._id, payload);
+      } else {
+        await api.createClient(payload);
+      }
 
       setName('');
       setContactPerson('');
       setEmail('');
       setPhone('');
       setNotes('');
+      setEditingClient(null);
       setIsCreateModalOpen(false);
       fetchClients();
     } catch (err: any) {
-      alert(err.message || 'Failed to create client');
+      alert(err.message || 'Failed to save client');
     } finally {
       setIsSubmitting(false);
     }
@@ -111,6 +128,14 @@ export default function ClientsPage() {
                       client.isActive ? 'bg-emerald-500' : 'bg-slate-300'
                     }`}
                   />
+                  <button
+                    onClick={() => openEditClient(client)}
+                    title="Edit Client"
+                    aria-label={`Edit ${client.name}`}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-[#0052ff] hover:bg-sky-50 transition-colors"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
                   <button
                     onClick={() => handleDeleteClient(client)}
                     title="Move to Deleted Bin"
