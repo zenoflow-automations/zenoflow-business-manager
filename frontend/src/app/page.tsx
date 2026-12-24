@@ -399,6 +399,30 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Total Expenses (clickable to bifurcate by category & date) */}
+        <Link
+          href="/transactions?type=expense"
+          className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Total Expenses
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
+              <TrendingDown className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-2xl font-extrabold text-rose-600 tracking-tight tabular-nums">
+              {formatINR(summary.totalExpensePaise)}
+            </div>
+            <div className="text-xs text-slate-500 font-medium mt-2 flex items-center gap-1">
+              <span>Tap to filter by category &amp; date</span>
+              <ArrowRight className="w-3 h-3 text-rose-500" />
+            </div>
+          </div>
+        </Link>
+
         {/* Shared Infra (VPS / AI Tools) */}
         <div className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5">
           <div className="flex items-center justify-between">
