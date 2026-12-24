@@ -57,6 +57,7 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [recentTxns, setRecentTxns] = useState<Transaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [totalProjectDealsPaise, setTotalProjectDealsPaise] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -69,15 +70,20 @@ export default function DashboardPage() {
   const fetchDashboardData = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      const [dashRes, txnsRes, accsRes] = await Promise.all([
+      const [dashRes, txnsRes, accsRes, projRes] = await Promise.all([
         api.getDashboard().catch(() => null),
         api.getTransactions({ limit: '6' }).catch(() => ({ transactions: [] })),
         api.getAccounts().catch(() => ({ accounts: [] })),
+        api.getProjectProfitability().catch(() => ({ projects: [] })),
       ]);
 
       setData(dashRes || EMPTY_DASHBOARD);
       setRecentTxns(txnsRes?.transactions || []);
       setAccounts(accsRes?.accounts || []);
+      const activeDeals = (projRes?.projects || [])
+        .filter((p: any) => p.status !== 'cancelled' && p.status !== 'paused')
+        .reduce((sum: number, p: any) => sum + (p.agreedPricePaise || 0), 0);
+      setTotalProjectDealsPaise(activeDeals);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -346,8 +352,9 @@ export default function DashboardPage() {
             <div className="text-2xl font-extrabold text-[#0052ff] tracking-tight tabular-nums">
               {formatINR(summary.totalIncomePaise)}
             </div>
-            <div className="text-xs text-slate-500 font-medium mt-2">
-              Receivables due: {formatINR(summary.totalOutstandingReceivablesPaise)}
+            <div className="text-xs text-slate-500 font-medium mt-2 space-y-0.5">
+              <div>Total deals: <strong className="text-slate-700">{formatINR(totalProjectDealsPaise)}</strong></div>
+              <div>Receivables due: {formatINR(summary.totalOutstandingReceivablesPaise)}</div>
             </div>
           </div>
         </div>
