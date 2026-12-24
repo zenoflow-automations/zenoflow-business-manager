@@ -338,8 +338,11 @@ export default function DashboardPage() {
 
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-        {/* Total Revenue */}
-        <div className="zf-fade-up zf-delay-1 zf-card zf-card-interactive rounded-2xl p-5">
+        {/* Total Revenue (clickable) */}
+        <Link
+          href="/transactions?type=income"
+          className="zf-fade-up zf-delay-1 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Total Revenue
@@ -354,13 +357,19 @@ export default function DashboardPage() {
             </div>
             <div className="text-xs text-slate-500 font-medium mt-2 space-y-0.5">
               <div>Total deals: <strong className="text-slate-700">{formatINR(totalProjectDealsPaise)}</strong></div>
-              <div>Receivables due: {formatINR(summary.totalOutstandingReceivablesPaise)}</div>
+              <div className="flex items-center justify-between">
+                <span>Receivables due: {formatINR(summary.totalOutstandingReceivablesPaise)}</span>
+                <ArrowRight className="w-3 h-3 text-[#0066ff]" />
+              </div>
             </div>
           </div>
-        </div>
+        </Link>
 
-        {/* ZenoFlow Current Reserve (excludes Developer account) */}
-        <div className="zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5">
+        {/* ZenoFlow Current Reserve (clickable) */}
+        <Link
+          href="/accounts"
+          className="zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               ZenoFlow Reserve
@@ -373,14 +382,18 @@ export default function DashboardPage() {
             <div className="text-2xl font-extrabold text-[#0a0f1e] tracking-tight tabular-nums">
               {formatINR(zenoflowReservePaise)}
             </div>
-            <div className="text-xs text-slate-500 font-medium mt-2">
-              Cash in hand: {formatINR(cashInHandPaise)}
+            <div className="text-xs text-slate-500 font-medium mt-2 flex items-center justify-between">
+              <span>Cash in hand: {formatINR(cashInHandPaise)}</span>
+              <ArrowRight className="w-3 h-3 text-[#0066ff]" />
             </div>
           </div>
-        </div>
+        </Link>
 
-        {/* Developer Payouts */}
-        <div className="zf-fade-up zf-delay-3 zf-card zf-card-interactive rounded-2xl p-5">
+        {/* Developer Payouts (clickable) */}
+        <Link
+          href="/transactions"
+          className="zf-fade-up zf-delay-3 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Developer Payouts
@@ -393,11 +406,12 @@ export default function DashboardPage() {
             <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
               {formatINR(devPaidPaise)}
             </div>
-            <div className="text-xs text-slate-500 font-medium mt-2">
-              Direct transfers &amp; settlements
+            <div className="text-xs text-slate-500 font-medium mt-2 flex items-center justify-between">
+              <span>Direct transfers &amp; settlements</span>
+              <ArrowRight className="w-3 h-3 text-indigo-600" />
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Total Expenses (clickable to bifurcate by category & date) */}
         <Link
@@ -423,8 +437,11 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        {/* Shared Infra (VPS / AI Tools) */}
-        <div className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5">
+        {/* Shared Infra (VPS / AI Tools — clickable) */}
+        <Link
+          href="/transactions?type=expense"
+          className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Shared VPS &amp; AI Tools
@@ -437,11 +454,12 @@ export default function DashboardPage() {
             <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
               {formatINR(sharedInfraPaise)}
             </div>
-            <div className="text-xs text-slate-500 font-medium mt-2">
-              Multi-client infra &amp; subscriptions
+            <div className="text-xs text-slate-500 font-medium mt-2 flex items-center justify-between">
+              <span>Multi-client infra &amp; subscriptions</span>
+              <ArrowRight className="w-3 h-3 text-rose-500" />
             </div>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Live Accounts / Wallets Strip */}
