@@ -129,19 +129,32 @@ export default function DashboardPage() {
   const remainingToGoalPaise = Math.max(0, targetPaise - currentRevenuePaise);
   const goalProgressPct = Math.min(100, targetPaise > 0 ? (currentRevenuePaise / targetPaise) * 100 : 0);
 
-  // Derive Cash in Hand from accounts matching "cash"
-  const cashInHandPaise = accounts
-    .filter((a) => a.type === 'cash' || a.name.toLowerCase().includes('cash'))
+  // Split ZenoFlow's own reserve vs Developer-held balance
+  const isDevAccount = (a: Account) => /dev|developer/i.test(a.name);
+
+  const developerAccountsBalancePaise = accounts
+    .filter(isDevAccount)
     .reduce((sum, a) => sum + (a.currentBalancePaise || 0), 0);
 
-  // Derive Developer / Shared Infra totals from category breakdowns if available
+  const zenoflowReservePaise = accounts
+    .filter((a) => !isDevAccount(a))
+    .reduce((sum, a) => sum + (a.currentBalancePaise || 0), 0);
+
+  // Derive Cash in Hand from non-developer cash accounts
+  const cashInHandPaise = accounts
+    .filter((a) => !isDevAccount(a) && (a.type === 'cash' || a.name.toLowerCase().includes('cash')))
+    .reduce((sum, a) => sum + (a.currentBalancePaise || 0), 0);
+
+  // Derive Shared Infra totals from category breakdowns
   const sharedInfraPaise = (data?.expenseByCategory || [])
-    .filter((c) => /vps|server|host|ai|cloud|tool|domain/i.test(c.categoryName))
+    .filter((c) => /vps|server|host|ai|cloud|tool|domain|claude|opencode|openai/i.test(c.categoryName))
     .reduce((sum, c) => sum + (c.totalPaise || 0), 0);
 
-  const devPaidPaise = (data?.expenseByCategory || [])
+  const devCategoryPaidPaise = (data?.expenseByCategory || [])
     .filter((c) => /dev|developer|payroll|contractor/i.test(c.categoryName))
     .reduce((sum, c) => sum + (c.totalPaise || 0), 0);
+
+  const devPaidPaise = developerAccountsBalancePaise + devCategoryPaidPaise;
 
   const chartData = (data?.monthlyHistory || []).map((m) => ({
     month: m.month,
@@ -339,11 +352,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Cash Reserve (In Hand + Banks) */}
+        {/* ZenoFlow Current Reserve (excludes Developer account) */}
         <div className="zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Current Reserve
+              ZenoFlow Reserve
             </span>
             <div className="w-9 h-9 rounded-xl zf-gradient flex items-center justify-center text-white shadow-sm shadow-blue-500/20">
               <Banknote className="w-4 h-4" />
@@ -351,7 +364,7 @@ export default function DashboardPage() {
           </div>
           <div className="mt-4">
             <div className="text-2xl font-extrabold text-[#0a0f1e] tracking-tight tabular-nums">
-              {formatINR(summary.totalLiquidBalancePaise)}
+              {formatINR(zenoflowReservePaise)}
             </div>
             <div className="text-xs text-slate-500 font-medium mt-2">
               Cash in hand: {formatINR(cashInHandPaise)}
