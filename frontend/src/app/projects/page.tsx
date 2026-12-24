@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Plus, Loader2, Trash2 } from 'lucide-react';
+import { Plus, Loader2, Trash2, Pencil } from 'lucide-react';
 import { api } from '@/lib/api';
 import { formatINR, rupeesToPaise } from '@/lib/utils';
 import { Client } from '@/types';
@@ -23,13 +23,37 @@ export default function ProjectsPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<ProjectProfitabilityItem | null>(null);
 
   // Form states
   const [name, setName] = useState('');
   const [clientId, setClientId] = useState('');
   const [type, setType] = useState<'fixed' | 'retainer' | 'hourly'>('fixed');
+  const [status, setStatus] = useState<'in_progress' | 'completed' | 'paused' | 'cancelled'>('in_progress');
   const [agreedPriceRupees, setAgreedPriceRupees] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const openCreateProject = () => {
+    setEditingProject(null);
+    setName('');
+    setClientId('');
+    setType('fixed');
+    setStatus('in_progress');
+    setAgreedPriceRupees('');
+    setIsCreateModalOpen(true);
+  };
+
+  const openEditProject = (project: ProjectProfitabilityItem) => {
+    setEditingProject(project);
+    setName(project.name || '');
+    setClientId(project.client?._id || '');
+    setType('fixed');
+    setStatus((project.status as any) || 'in_progress');
+    setAgreedPriceRupees(
+      project.agreedPricePaise ? (project.agreedPricePaise / 100).toString() : ''
+    );
+    setIsCreateModalOpen(true);
+  };
 
   const handleDeleteProject = async (project: ProjectProfitabilityItem) => {
     if (!confirm(`Move "${project.name}" to Deleted Bin? You can recover it within 7 days.`)) return;
@@ -69,21 +93,30 @@ export default function ProjectsPage() {
 
     setIsSubmitting(true);
     try {
-      await api.createProject({
+      const payload = {
         name,
         clientId,
         type,
         agreedPricePaise: rupeesToPaise(parseFloat(agreedPriceRupees) || 0),
-        status: 'in_progress',
-        startDate: new Date().toISOString().split('T')[0],
-      });
+        status,
+      };
+      if (editingProject) {
+        await api.updateProject(editingProject._id, payload);
+      } else {
+        await api.createProject({
+          ...payload,
+          startDate: new Date().toISOString().split('T')[0],
+        });
+      }
 
       setName('');
       setAgreedPriceRupees('');
+      setEditingProject(null);
       setIsCreateModalOpen(false);
       fetchProjects();
+      window.dispatchEvent(new Event('zenoflow:refresh'));
     } catch (err: any) {
-      alert(err.message || 'Failed to create project');
+      alert(err.message || 'Failed to save project');
     } finally {
       setIsSubmitting(false);
     }
@@ -106,7 +139,7 @@ export default function ProjectsPage() {
         </div>
 
         <button
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={openCreateProject}
           className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm shadow-emerald-600/20 transition-colors"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -177,14 +210,24 @@ export default function ProjectsPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <button
-                          onClick={() => handleDeleteProject(p)}
-                          title="Move to Deleted Bin"
-                          aria-label={`Delete ${p.name}`}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => openEditProject(p)}
+                            title="Edit Project"
+                            aria-label={`Edit ${p.name}`}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#0052ff] hover:bg-sky-50 transition-colors"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteProject(p)}
+                            title="Move to Deleted Bin"
+                            aria-label={`Delete ${p.name}`}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -205,9 +248,13 @@ export default function ProjectsPage() {
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900 mb-1">Create Project Contract</h3>
+            <h3 className="text-base font-bold text-slate-900 mb-1">
+              {editingProject ? 'Edit Project Contract' : 'Create Project Contract'}
+            </h3>
             <p className="text-xs text-slate-500 mb-4">
-              Track contract revenue and project-specific developer/cloud expenses.
+              {editingProject
+                ? 'Update project name, client, contract value, or status.'
+                : 'Track contract revenue and project-specific developer/cloud expenses.'}
             </p>
 
             <form onSubmit={handleCreateProject} className="space-y-4">
@@ -269,6 +316,20 @@ export default function ProjectsPage() {
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as any)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+                >
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="paused">Paused</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
