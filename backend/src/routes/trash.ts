@@ -50,7 +50,7 @@ router.get('/', async (req: AuthRequest, res: Response): Promise<void> => {
 router.post('/move', async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const orgId = new Types.ObjectId(req.user!.orgId);
-    const userId = new Types.ObjectId(req.user!.userId);
+    const userId = new Types.ObjectId(req.user!._id);
     const { entityType, entityId, label } = req.body as {
       entityType: TrashEntityType;
       entityId: string;
@@ -95,7 +95,7 @@ router.post('/move', async (req: AuthRequest, res: Response): Promise<void> => {
       action: 'delete',
       entityType,
       entityId: new Types.ObjectId(entityId),
-      changes: { label: displayLabel, movedToBin: true, expiresInDays: 7 },
+      changes: { label: { from: displayLabel, to: 'Moved to Deleted Bin (7 days)' } },
     });
 
     res.status(201).json({ item: trashItem });
@@ -112,7 +112,7 @@ router.post('/move', async (req: AuthRequest, res: Response): Promise<void> => {
 router.post('/:id/restore', async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const orgId = new Types.ObjectId(req.user!.orgId);
-    const userId = new Types.ObjectId(req.user!.userId);
+    const userId = new Types.ObjectId(req.user!._id);
     const id = req.params.id;
 
     if (!Types.ObjectId.isValid(id)) {
@@ -142,7 +142,7 @@ router.post('/:id/restore', async (req: AuthRequest, res: Response): Promise<voi
       action: 'restore',
       entityType: trashItem.entityType,
       entityId: new Types.ObjectId(trashItem.entityId),
-      changes: { label: trashItem.label, restoredFromBin: true },
+      changes: { label: { from: 'Deleted Bin', to: trashItem.label } },
     });
 
     res.json({ restored: true, label: trashItem.label });
@@ -159,7 +159,7 @@ router.post('/:id/restore', async (req: AuthRequest, res: Response): Promise<voi
 router.delete('/:id', async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const orgId = new Types.ObjectId(req.user!.orgId);
-    const userId = new Types.ObjectId(req.user!.userId);
+    const userId = new Types.ObjectId(req.user!._id);
     const id = req.params.id;
 
     if (!Types.ObjectId.isValid(id)) {
@@ -179,7 +179,7 @@ router.delete('/:id', async (req: AuthRequest, res: Response): Promise<void> => 
       action: 'permanent_delete',
       entityType: trashItem.entityType,
       entityId: new Types.ObjectId(trashItem.entityId),
-      changes: { label: trashItem.label },
+      changes: { label: { from: trashItem.label, to: 'Permanently deleted' } },
     });
 
     res.json({ deleted: true });
