@@ -122,19 +122,19 @@ export default function ProjectsPage() {
     }
   };
 
-  const totalRevenue = projects.reduce((sum, p) => sum + p.revenueRealizedPaise, 0);
-  const totalCost = projects.reduce((sum, p) => sum + p.expensesIncurredPaise, 0);
-  const totalProfit = totalRevenue - totalCost;
+  const totalPending = projects
+    .filter((p) => p.status !== 'cancelled' && p.status !== 'paused')
+    .reduce((sum, p) => sum + Math.max(0, (p.agreedPricePaise || 0) - (p.revenueRealizedPaise || 0)), 0);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Project Profitability & Costing</h1>
+          <h1 className="text-2xl font-black text-slate-900">Projects</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Realized client revenue vs contractor, cloud & API costs. Net margin across projects:{' '}
-            <span className="text-emerald-700 font-bold">{formatINR(totalProfit)}</span>
+            Total pending from active clients:{' '}
+            <span className="text-[#0052ff] font-bold">{formatINR(totalPending)}</span>
           </p>
         </div>
 
@@ -155,11 +155,8 @@ export default function ProjectsPage() {
               <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/60">
                 <th className="py-3 px-4">Project Name</th>
                 <th className="py-3 px-4">Client</th>
-                <th className="py-3 px-4 text-right">Agreed Value</th>
-                <th className="py-3 px-4 text-right">Revenue Inflows</th>
-                <th className="py-3 px-4 text-right">Direct Costs</th>
-                <th className="py-3 px-4 text-right">Net Margin</th>
-                <th className="py-3 px-4 text-center">Margin %</th>
+                <th className="py-3 px-4 text-right">Project Value</th>
+                <th className="py-3 px-4 text-right">Pending</th>
                 <th className="py-3 px-4 text-center">Status</th>
                 <th className="py-3 px-4 text-center">Actions</th>
               </tr>
@@ -167,7 +164,10 @@ export default function ProjectsPage() {
             <tbody className="divide-y divide-slate-100 text-xs">
               {projects.length > 0 ? (
                 projects.map((p) => {
-                  const isPositive = p.netProfitPaise >= 0;
+                  const isClosed = p.status === 'cancelled' || p.status === 'paused';
+                  const pendingPaise = isClosed
+                    ? 0
+                    : Math.max(0, (p.agreedPricePaise || 0) - (p.revenueRealizedPaise || 0));
 
                   return (
                     <tr key={p._id} className="hover:bg-slate-50/70 transition-colors">
@@ -177,32 +177,15 @@ export default function ProjectsPage() {
                       <td className="py-3.5 px-4 text-slate-600 font-medium">
                         {p.client?.name || '-'}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-medium text-slate-500 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
                         {formatINR(p.agreedPricePaise)}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-bold text-sky-600 whitespace-nowrap">
-                        {formatINR(p.revenueRealizedPaise)}
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-bold text-rose-600 whitespace-nowrap">
-                        {formatINR(p.expensesIncurredPaise)}
-                      </td>
                       <td
-                        className={`py-3.5 px-4 text-right font-bold whitespace-nowrap ${
-                          isPositive ? 'text-emerald-600' : 'text-rose-600'
+                        className={`py-3.5 px-4 text-right font-bold whitespace-nowrap tabular-nums ${
+                          pendingPaise > 0 ? 'text-amber-600' : 'text-emerald-600'
                         }`}
                       >
-                        {formatINR(p.netProfitPaise)}
-                      </td>
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <span
-                          className={`text-xs font-black px-2 py-0.5 rounded-md ${
-                            isPositive
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-700 border border-rose-200'
-                          }`}
-                        >
-                          {p.profitMarginPct}%
-                        </span>
+                        {pendingPaise > 0 ? formatINR(pendingPaise) : 'Cleared'}
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md capitalize">
@@ -234,8 +217,8 @@ export default function ProjectsPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400 text-xs">
-                    {isLoading ? 'Calculating project margins...' : 'No projects active.'}
+                  <td colSpan={6} className="py-12 text-center text-slate-400 text-xs">
+                    {isLoading ? 'Loading projects...' : 'No projects active.'}
                   </td>
                 </tr>
               )}
