@@ -34,6 +34,7 @@ import {
 import { api } from '@/lib/api';
 import { formatINR, formatDate } from '@/lib/utils';
 import { DashboardSummary, Transaction, Account } from '@/types';
+import { KpiDetailModal, KpiModalType } from '@/components/modals/KpiDetailModal';
 
 const PIE_COLORS = ['#0052ff', '#00a8ff', '#38bdf8', '#6366f1', '#0ea5e9', '#94a3b8'];
 
@@ -56,8 +57,10 @@ const EMPTY_DASHBOARD: DashboardSummary = {
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [recentTxns, setRecentTxns] = useState<Transaction[]>([]);
+  const [allTxns, setAllTxns] = useState<Transaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [totalProjectDealsPaise, setTotalProjectDealsPaise] = useState<number>(0);
+  const [activeKpiModal, setActiveKpiModal] = useState<KpiModalType>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -72,13 +75,15 @@ export default function DashboardPage() {
     try {
       const [dashRes, txnsRes, accsRes, projRes] = await Promise.all([
         api.getDashboard().catch(() => null),
-        api.getTransactions({ limit: '6' }).catch(() => ({ transactions: [] })),
+        api.getTransactions({ limit: '200' }).catch(() => ({ transactions: [] })),
         api.getAccounts().catch(() => ({ accounts: [] })),
         api.getProjectProfitability().catch(() => ({ projects: [] })),
       ]);
 
       setData(dashRes || EMPTY_DASHBOARD);
-      setRecentTxns(txnsRes?.transactions || []);
+      const fetchedTxns = txnsRes?.transactions || [];
+      setAllTxns(fetchedTxns);
+      setRecentTxns(fetchedTxns.slice(0, 6));
       setAccounts(accsRes?.accounts || []);
       const activeDeals = (projRes?.projects || [])
         .filter((p: any) => p.status !== 'cancelled' && p.status !== 'paused')
@@ -338,10 +343,11 @@ export default function DashboardPage() {
 
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-        {/* Total Revenue (clickable) */}
-        <Link
-          href="/transactions?type=income"
-          className="zf-fade-up zf-delay-1 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        {/* Total Revenue (opens detail popup) */}
+        <button
+          type="button"
+          onClick={() => setActiveKpiModal('revenue')}
+          className="text-left w-full zf-fade-up zf-delay-1 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -363,12 +369,13 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-        </Link>
+        </button>
 
-        {/* ZenoFlow Current Reserve (clickable) */}
-        <Link
-          href="/accounts"
-          className="zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        {/* ZenoFlow Current Reserve (opens detail popup) */}
+        <button
+          type="button"
+          onClick={() => setActiveKpiModal('reserve')}
+          className="text-left w-full zf-fade-up zf-delay-2 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -387,12 +394,13 @@ export default function DashboardPage() {
               <ArrowRight className="w-3 h-3 text-[#0066ff]" />
             </div>
           </div>
-        </Link>
+        </button>
 
-        {/* Developer Payouts (clickable) */}
-        <Link
-          href="/transactions"
-          className="zf-fade-up zf-delay-3 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        {/* Developer Payouts (opens detail popup) */}
+        <button
+          type="button"
+          onClick={() => setActiveKpiModal('developer')}
+          className="text-left w-full zf-fade-up zf-delay-3 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -411,12 +419,13 @@ export default function DashboardPage() {
               <ArrowRight className="w-3 h-3 text-indigo-600" />
             </div>
           </div>
-        </Link>
+        </button>
 
-        {/* Total Expenses (clickable to bifurcate by category & date) */}
-        <Link
-          href="/transactions?type=expense"
-          className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        {/* Total Expenses (opens detail popup) */}
+        <button
+          type="button"
+          onClick={() => setActiveKpiModal('expenses')}
+          className="text-left w-full zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -430,17 +439,18 @@ export default function DashboardPage() {
             <div className="text-2xl font-extrabold text-rose-600 tracking-tight tabular-nums">
               {formatINR(summary.totalExpensePaise)}
             </div>
-            <div className="text-xs text-slate-500 font-medium mt-2 flex items-center gap-1">
+            <div className="text-xs text-slate-500 font-medium mt-2 flex items-center justify-between">
               <span>Tap to filter by category &amp; date</span>
               <ArrowRight className="w-3 h-3 text-rose-500" />
             </div>
           </div>
-        </Link>
+        </button>
 
-        {/* Shared Infra (VPS / AI Tools — clickable) */}
-        <Link
-          href="/transactions?type=expense"
-          className="zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
+        {/* Shared Infra (opens detail popup) */}
+        <button
+          type="button"
+          onClick={() => setActiveKpiModal('infra')}
+          className="text-left w-full zf-fade-up zf-delay-4 zf-card zf-card-interactive rounded-2xl p-5 block cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -459,8 +469,29 @@ export default function DashboardPage() {
               <ArrowRight className="w-3 h-3 text-rose-500" />
             </div>
           </div>
-        </Link>
+        </button>
       </div>
+
+      {/* KPI Detail Popup Modal */}
+      <KpiDetailModal
+        type={activeKpiModal}
+        onClose={() => setActiveKpiModal(null)}
+        transactions={allTxns}
+        accounts={accounts}
+        totalAmountPaise={
+          activeKpiModal === 'revenue'
+            ? summary.totalIncomePaise
+            : activeKpiModal === 'reserve'
+            ? zenoflowReservePaise
+            : activeKpiModal === 'developer'
+            ? devPaidPaise
+            : activeKpiModal === 'expenses'
+            ? summary.totalExpensePaise
+            : activeKpiModal === 'infra'
+            ? sharedInfraPaise
+            : 0
+        }
+      />
 
       {/* Live Accounts / Wallets Strip */}
       <div className="zf-fade-up zf-delay-4 zf-card rounded-2xl p-4 sm:px-5 sm:py-4">
